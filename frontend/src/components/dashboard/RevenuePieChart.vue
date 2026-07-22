@@ -12,8 +12,13 @@
 </template>
 
 <script setup>
-import { ref } from "vue"
+import { ref, watch } from "vue"
 import { createResource } from "frappe-ui"
+import { storeToRefs } from "pinia"
+import { useDashboardStore } from "@/stores/dashboard"
+
+const dashboardStore = useDashboardStore()
+const { dateRange } = storeToRefs(dashboardStore)
 
 const series = ref([])
 
@@ -43,9 +48,20 @@ const options = ref({
     }
 })
 
-createResource({
+const revenueResource = createResource({
     url: "hms_dashboard.api.dashboard_revenue_by_category.get_revenue_by_category",
     auto: true,
+
+    makeParams() {
+        if (!dateRange.value || dateRange.value.length !== 2) {
+            return {}
+        }
+
+        return {
+            from_date: dateRange.value[0],
+            to_date: dateRange.value[1]
+        }
+    },
 
     onSuccess(data) {
         series.value = data.series
@@ -60,4 +76,8 @@ createResource({
         console.error("Failed to load revenue by category:", error)
     }
 })
+
+watch(dateRange, () => {
+    revenueResource.reload()
+}, { deep: true })
 </script>

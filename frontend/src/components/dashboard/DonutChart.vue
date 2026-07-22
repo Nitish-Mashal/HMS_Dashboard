@@ -12,10 +12,15 @@
 </template>
 
 <script setup>
-import { ref } from "vue"
+import { ref, watch } from "vue"
 import { createResource } from "frappe-ui"
+import { storeToRefs } from "pinia"
+import { useDashboardStore } from "@/stores/dashboard"
 
-const series = ref([])
+const dashboardStore = useDashboardStore()
+const { dateRange } = storeToRefs(dashboardStore)
+
+const series = ref([1])
 
 const isMobile = window.innerWidth < 768
 
@@ -82,26 +87,51 @@ const mobileOptions = {
     }
 }
 
-const options = ref(isMobile ? mobileOptions : desktopOptions)
+const options = ref({
+    ...(isMobile ? mobileOptions : desktopOptions),
+    labels: ["No data"],
+    legend: {
+        ...(isMobile ? mobileOptions : desktopOptions).legend,
+        position: "right"
+    }
+})
 
-createResource({
+const departmentResource = createResource({
     url: "hms_dashboard.api.department.get_department_wise_opd",
 
     auto: true,
 
-    onSuccess(data) {
-        options.value = {
-            ...(isMobile ? mobileOptions : desktopOptions),
-            labels: data.labels
+    makeParams() {
+        if (!dateRange.value || dateRange.value.length !== 2) {
+            return {}
         }
 
-        series.value = data.values
+        return {
+            from_date: dateRange.value[0],
+            to_date: dateRange.value[1]
+        }
+    },
+
+    onSuccess(data) {
+        const labels = data.labels && data.labels.length ? data.labels : ["No data"]
+        const values = data.values && data.values.length ? data.values : [1]
+
+        options.value = {
+            ...(isMobile ? mobileOptions : desktopOptions),
+            labels
+        }
+
+        series.value = values
     },
 
     onError(error) {
         console.error("Failed to load department-wise OPD data:", error)
     }
 })
+
+watch(dateRange, () => {
+    departmentResource.reload()
+}, { deep: true })
 </script>
 
 <style scoped>

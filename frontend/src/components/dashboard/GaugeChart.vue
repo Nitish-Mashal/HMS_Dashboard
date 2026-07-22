@@ -21,8 +21,13 @@
 </template>
 
 <script setup>
-import { ref } from "vue"
+import { ref, watch } from "vue"
 import { createResource } from "frappe-ui"
+import { storeToRefs } from "pinia"
+import { useDashboardStore } from "@/stores/dashboard"
+
+const dashboardStore = useDashboardStore()
+const { dateRange } = storeToRefs(dashboardStore)
 
 const series = ref([0])
 
@@ -68,11 +73,22 @@ const options = {
 
 }
 
-createResource({
+const occupancyResource = createResource({
 
     url: "hms_dashboard.api.ipd.get_ipd_occupancy",
 
     auto: true,
+
+    makeParams() {
+        if (!dateRange.value || dateRange.value.length !== 2) {
+            return {}
+        }
+
+        return {
+            from_date: dateRange.value[0],
+            to_date: dateRange.value[1]
+        }
+    },
 
     onSuccess(data) {
 
@@ -91,4 +107,8 @@ createResource({
     }
 
 })
+
+watch(dateRange, () => {
+    occupancyResource.reload()
+}, { deep: true })
 </script>

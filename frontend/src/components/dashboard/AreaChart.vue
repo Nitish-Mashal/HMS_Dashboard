@@ -30,8 +30,13 @@
 </template>
 
 <script setup>
-import { ref } from "vue"
+import { ref, watch } from "vue"
 import { createResource } from "frappe-ui"
+import { storeToRefs } from "pinia"
+import { useDashboardStore } from "@/stores/dashboard"
+
+const dashboardStore = useDashboardStore()
+const { dateRange } = storeToRefs(dashboardStore)
 
 const filter = ref("daily")
 
@@ -101,11 +106,20 @@ const opdTrend = createResource({
 
     url: "hms_dashboard.api.opdvisits.get_opd_visit_trend",
 
-    params: {
-        filter: filter.value
-    },
-
     auto: true,
+
+    makeParams() {
+        const params = {
+            filter: filter.value
+        }
+
+        if (dateRange.value && dateRange.value.length === 2) {
+            params.from_date = dateRange.value[0]
+            params.to_date = dateRange.value[1]
+        }
+
+        return params
+    },
 
     onSuccess(data) {
 
@@ -135,16 +149,16 @@ const opdTrend = createResource({
 })
 
 function reloadChart() {
-
-    opdTrend.update({
-        params: {
-            filter: filter.value
-        }
-    })
-
     opdTrend.reload()
-
 }
+
+watch(filter, () => {
+    reloadChart()
+})
+
+watch(dateRange, () => {
+    reloadChart()
+}, { deep: true })
 </script>
 
 <style scoped>

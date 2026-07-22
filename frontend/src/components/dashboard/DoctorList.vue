@@ -33,8 +33,13 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue"
+import { ref, computed, watch } from "vue"
 import { createResource } from "frappe-ui"
+import { storeToRefs } from "pinia"
+import { useDashboardStore } from "@/stores/dashboard"
+
+const dashboardStore = useDashboardStore()
+const { dateRange } = storeToRefs(dashboardStore)
 
 const doctors = ref([])
 
@@ -48,9 +53,20 @@ const getWidth = (value) => {
     return (value / maxValue.value) * 100
 }
 
-createResource({
+const topDoctorsResource = createResource({
     url: "hms_dashboard.api.dashboard_top_doctors.get_top_doctors",
     auto: true,
+
+    makeParams() {
+        if (!dateRange.value || dateRange.value.length !== 2) {
+            return {}
+        }
+
+        return {
+            from_date: dateRange.value[0],
+            to_date: dateRange.value[1]
+        }
+    },
 
     onSuccess(data) {
         doctors.value = data.map(row => ({
@@ -63,4 +79,8 @@ createResource({
         console.error("Failed to load top doctors:", error)
     }
 })
+
+watch(dateRange, () => {
+    topDoctorsResource.reload()
+}, { deep: true })
 </script>

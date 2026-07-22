@@ -4,7 +4,7 @@
         <!-- Left -->
         <div>
             <h1 class="text-3xl sm:text-4xl font-bold text-slate-900">
-                Admin
+                {{ userName }}
             </h1>
 
             <p class="mt-1 text-sm sm:text-base text-gray-500">
@@ -23,16 +23,19 @@
             </div>
 
             <!-- Back Button -->
-            <button
-                class="flex items-center justify-center gap-2 bg-blue-100 hover:bg-blue-200 text-black rounded-xl px-6 py-2 shadow-sm transition w-full sm:w-auto text-sm">
+            <a href="/desk/healthcare">
+                <button
+                    class="flex items-center justify-center gap-2 bg-blue-100 hover:bg-blue-200 text-black rounded-xl px-6 py-2 shadow-sm transition w-full sm:w-auto text-sm">
 
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                    stroke="currentColor" class="w-5 h-5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 15.75 3 12m0 0 3.75-3.75M3 12h18" />
-                </svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="w-5 h-5">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M6.75 15.75 3 12m0 0 3.75-3.75M3 12h18" />
+                    </svg>
 
-                Back
-            </button>
+                    Back
+                </button>
+            </a>
 
         </div>
 
@@ -40,14 +43,33 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
-
+import { ref, onMounted } from "vue";
 import { storeToRefs } from "pinia";
+import { createResource } from "frappe-ui";
 import { useDashboardStore } from "@/stores/dashboard";
 
 const dashboardStore = useDashboardStore();
-
 const { dateRange } = storeToRefs(dashboardStore);
+
+const userName = ref("Admin");
+
+const userResource = createResource({
+    url: "hms_dashboard.api.dashboard.get_logged_in_user",
+
+    auto: false,
+
+    onSuccess(data) {
+        userName.value = data?.first_name || "Admin";
+    },
+
+    onError(error) {
+        console.error("Failed to load user:", error);
+    }
+});
+
+onMounted(() => {
+    userResource.fetch();
+});
 </script>
 
 <style scoped>

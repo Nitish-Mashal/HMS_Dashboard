@@ -5,6 +5,27 @@ app_description = "Hospital Management Software Dashboard"
 app_email = "nitish.m@quantumberg.com"
 app_license = "mit"
 
+
+
+website_route_rules = [
+
+    # ✅ Static frontend routes
+    {"from_route": "/dashboard", "to_route": "index"},
+
+]
+
+fixtures = [
+    # Custom Fields
+    {
+        "doctype": "Custom Field",
+        "filters": [
+            ["dt", "in", [
+                "Healthcare Practitioner",
+            ]]
+        ]
+    }
+]
+
 # Apps
 # ------------------
 

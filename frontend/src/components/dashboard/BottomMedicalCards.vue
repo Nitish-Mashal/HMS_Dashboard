@@ -2,7 +2,8 @@
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
 
-            <div v-for="(item, index) in cards" :key="item.title" class="flex items-center gap-4 px-4 py-2 relative">
+            <div v-for="(item, index) in cards" :key="item.title" @click="navigateTo(item.link)"
+                class="flex items-center gap-4 px-4 py-2 relative cursor-pointer hover:bg-gray-200 rounded-xl transition-all duration-200">
                 <!-- Divider -->
                 <div v-if="index !== cards.length - 1"
                     class="hidden lg:block absolute right-0 top-3 bottom-3 w-px bg-gray-200"></div>
@@ -42,7 +43,12 @@
 
 <script setup>
 import { createResource } from "frappe-ui"
-import { ref } from "vue"
+import { ref, watch } from "vue"
+import { storeToRefs } from "pinia"
+import { useDashboardStore } from "@/stores/dashboard"
+
+const dashboardStore = useDashboardStore()
+const { dateRange } = storeToRefs(dashboardStore)
 
 const cards = ref([
     {
@@ -51,8 +57,9 @@ const cards = ref([
         growth: 0,
         comparison: "",
         positive: true,
-        image: "/Profile.png",
+        image: "/files/Profile.png",
         bg: "bg-cyan-100",
+        link: "/desk/patient"
     },
     {
         title: "Lab Tests",
@@ -60,8 +67,9 @@ const cards = ref([
         growth: 0,
         comparison: "",
         positive: true,
-        image: "/lab.png",
+        image: "/files/lab.png",
         bg: "bg-cyan-100",
+        link: "/desk/lab-test"
     },
     {
         title: "Pharmacy Sales",
@@ -69,8 +77,9 @@ const cards = ref([
         growth: 0,
         comparison: "",
         positive: true,
-        image: "/capsule.png",
+        image: "/files/capsule.png",
         bg: "bg-cyan-100",
+        link: "/desk/sales-invoice"
     },
     {
         title: "Pending Dues",
@@ -78,14 +87,30 @@ const cards = ref([
         growth: 0,
         comparison: "",
         positive: true,
-        image: "/receipt.png",
+        image: "/files/receipt.png",
         bg: "bg-cyan-100",
+        link: "/desk/sales-invoice"
     }
 ]);
 
-createResource({
+const navigateTo = (link) => {
+    window.location.href = link;
+};
+
+const summaryCardsResource = createResource({
     url: "hms_dashboard.api.dashboard_summary_cards.get_dashboard_summary_cards",
     auto: true,
+
+    makeParams() {
+        if (!dateRange.value || dateRange.value.length !== 2) {
+            return {}
+        }
+
+        return {
+            from_date: dateRange.value[0],
+            to_date: dateRange.value[1]
+        }
+    },
 
     onSuccess(data) {
         cards.value = cards.value.map(card => {
@@ -103,5 +128,9 @@ createResource({
         })
     }
 })
+
+watch(dateRange, () => {
+    summaryCardsResource.reload()
+}, { deep: true })
 
 </script>

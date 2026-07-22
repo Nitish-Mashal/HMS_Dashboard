@@ -71,13 +71,24 @@ from frappe.utils import nowdate, add_days, add_months, getdate
 
 
 @frappe.whitelist()
-def get_opd_visit_trend(filter="daily"):
+def get_opd_visit_trend(filter="daily", from_date=None, to_date=None):
 
     conditions = ""
+    params = []
 
-    if filter == "daily":
+    if from_date and to_date:
+        from_date = getdate(from_date)
+        to_date = getdate(to_date)
+
+        if from_date > to_date:
+            from_date, to_date = to_date, from_date
+
+        conditions = "AND DATE(appointment_date) BETWEEN %s AND %s"
+        params = [from_date, to_date]
+    elif filter == "daily":
         conditions = f"AND appointment_date >= '{add_days(nowdate(), -29)}'"
 
+    if filter == "daily":
         data = frappe.db.sql(f"""
             SELECT
                 DATE(appointment_date) AS label,
@@ -87,12 +98,11 @@ def get_opd_visit_trend(filter="daily"):
             {conditions}
             GROUP BY DATE(appointment_date)
             ORDER BY label
-        """, as_dict=True)
+        """, params, as_dict=True)
 
         labels = [d.label.strftime("%d %b") for d in data]
-
     elif filter == "weekly":
-        data = frappe.db.sql("""
+        data = frappe.db.sql(f"""
             SELECT
                 YEAR(appointment_date) year,
                 WEEK(appointment_date) week,
@@ -100,38 +110,38 @@ def get_opd_visit_trend(filter="daily"):
                 COUNT(name) total
             FROM `tabPatient Appointment`
             WHERE status!='Cancelled'
+            {conditions}
             GROUP BY YEAR(appointment_date), WEEK(appointment_date)
             ORDER BY year, week
             LIMIT 12
-        """, as_dict=True)
+        """, params, as_dict=True)
 
         labels = [f"W{d.week}" for d in data]
-
     elif filter == "monthly":
-        data = frappe.db.sql("""
+        data = frappe.db.sql(f"""
             SELECT
                 DATE_FORMAT(appointment_date,'%b %Y') label,
                 COUNT(name) total
             FROM `tabPatient Appointment`
             WHERE status!='Cancelled'
+            {conditions}
             GROUP BY YEAR(appointment_date),MONTH(appointment_date)
             ORDER BY YEAR(appointment_date),MONTH(appointment_date)
             LIMIT 12
-        """, as_dict=True)
+        """, params, as_dict=True)
 
         labels = [d.label for d in data]
-
     else:  # yearly
-
-        data = frappe.db.sql("""
+        data = frappe.db.sql(f"""
             SELECT
                 YEAR(appointment_date) label,
                 COUNT(name) total
             FROM `tabPatient Appointment`
             WHERE status!='Cancelled'
+            {conditions}
             GROUP BY YEAR(appointment_date)
             ORDER BY YEAR(appointment_date)
-        """, as_dict=True)
+        """, params, as_dict=True)
 
         labels = [str(d.label) for d in data]
 

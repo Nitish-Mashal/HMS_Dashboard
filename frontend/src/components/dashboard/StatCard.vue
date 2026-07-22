@@ -48,7 +48,7 @@ const stats = ref([
         value: 0,
         growth: 0,
         comparison: "",
-        image: "/Profile.png",
+        image: "/files/Profile.png",
         imageBg: "bg-teal-100",
         isPositive: true,
         route: "/desk/patient-appointment"
@@ -58,7 +58,7 @@ const stats = ref([
         value: "0",
         growth: "0",
         comparison: "",
-        image: "/single-bed.png",
+        image: "/files/single-bed.png",
         imageBg: "bg-blue-100",
         isPositive: true,
         route: "/desk/inpatient-record"
@@ -68,20 +68,20 @@ const stats = ref([
         value: "₹",
         growth: "",
         comparison: "",
-        image: "/indian-rupee-sign.png",
+        image: "/files/indian-rupee-sign.png",
         imageBg: "bg-purple-100",
         isPositive: true,
-        route: ""
+        route: "/desk/sales-invoice"
     },
     {
         title: "Average Bill Value",
         value: "₹",
         growth: "",
         comparison: "",
-        image: "/Note-Pencil.png",
+        image: "/files/Note-Pencil.png",
         imageBg: "bg-orange-100",
         isPositive: true,
-        route: ""
+        route: "/desk/sales-invoice"
     }
 ])
 
@@ -92,10 +92,9 @@ const navigate = (route) => {
 
 const statsResource = createResource({
     url: "hms_dashboard.api.dashboard_stats_cards.get_dashboard_stats_cards",
-    auto: false,
+    auto: true,
 
     makeParams() {
-
         if (!dateRange.value || dateRange.value.length !== 2) {
             return {}
         }
@@ -127,11 +126,8 @@ const statsResource = createResource({
     }
 })
 
-statsResource.reload()
-
-watch(dateRange, (newValue) => {
-    console.log("Date changed:", newValue)
+watch(dateRange, () => {
     statsResource.reload()
-})
+}, { deep: true })
 
 </script>
