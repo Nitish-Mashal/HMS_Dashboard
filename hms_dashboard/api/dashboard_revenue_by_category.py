@@ -39,7 +39,7 @@ def get_revenue_by_category(from_date=None, to_date=None):
                 ON si.name = sii.parent
             WHERE
                 si.docstatus = 1
-                AND si.status != 'Cancelled'
+                AND status = "Paid"
                 AND sii.item_group = %s
                 {date_filter}
         """, tuple(params))[0][0]

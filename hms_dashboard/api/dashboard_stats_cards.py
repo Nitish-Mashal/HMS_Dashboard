@@ -152,16 +152,16 @@ def get_dashboard_stats_cards(from_date=None, to_date=None):
     # ==========================================================
     # Total Revenue
     # ==========================================================
-    # # Sum of grand_total for the current year.
+    # Sum of grand_total for the current year (Paid invoices only)
     # ==========================================================
 
     if from_date and to_date:
-        current_year_total = frappe.db.sql(f"""
+        current_year_total = frappe.db.sql("""
             SELECT IFNULL(SUM(grand_total),0)
             FROM `tabSales Invoice`
             WHERE
                 docstatus = 1
-                AND status != 'Cancelled'
+                AND status = "Paid"
                 AND DATE(posting_date) BETWEEN %s AND %s
         """, (from_date, to_date))[0][0]
 
@@ -173,7 +173,7 @@ def get_dashboard_stats_cards(from_date=None, to_date=None):
             FROM `tabSales Invoice`
             WHERE
                 docstatus = 1
-                AND status != 'Cancelled'
+                AND status = "Paid"
                 AND YEAR(posting_date)=%s
         """, (current_year,))[0][0]
 
@@ -182,7 +182,7 @@ def get_dashboard_stats_cards(from_date=None, to_date=None):
             FROM `tabSales Invoice`
             WHERE
                 docstatus = 1
-                AND status != 'Cancelled'
+                AND status = "Paid"
                 AND MONTH(posting_date)=%s
                 AND YEAR(posting_date)=%s
         """, (current_month, current_year))[0][0]
@@ -192,7 +192,7 @@ def get_dashboard_stats_cards(from_date=None, to_date=None):
             FROM `tabSales Invoice`
             WHERE
                 docstatus = 1
-                AND status != 'Cancelled'
+                AND status = "Paid"
                 AND MONTH(posting_date)=%s
                 AND YEAR(posting_date)=%s
         """, (previous_month, previous_year))[0][0]
@@ -223,7 +223,7 @@ def get_dashboard_stats_cards(from_date=None, to_date=None):
             FROM `tabSales Invoice`
             WHERE
                 docstatus = 1
-                AND status != 'Cancelled'
+                AND status = "Paid"
                 AND DATE(posting_date) BETWEEN %s AND %s
         """, (from_date, to_date))[0][0]
 
@@ -235,7 +235,7 @@ def get_dashboard_stats_cards(from_date=None, to_date=None):
             FROM `tabSales Invoice`
             WHERE
                 docstatus = 1
-                AND status != 'Cancelled'
+                AND status = "Paid"
                 AND YEAR(posting_date)=%s
         """, (current_year,))[0][0]
 
@@ -244,7 +244,7 @@ def get_dashboard_stats_cards(from_date=None, to_date=None):
             FROM `tabSales Invoice`
             WHERE
                 docstatus = 1
-                AND status != 'Cancelled'
+                AND status = "Paid"
                 AND MONTH(posting_date)=%s
                 AND YEAR(posting_date)=%s
         """, (current_month, current_year))[0][0]
@@ -254,7 +254,7 @@ def get_dashboard_stats_cards(from_date=None, to_date=None):
             FROM `tabSales Invoice`
             WHERE
                 docstatus = 1
-                AND status != 'Cancelled'
+                AND status = "Paid"
                 AND MONTH(posting_date)=%s
                 AND YEAR(posting_date)=%s
         """, (previous_month, previous_year))[0][0]

@@ -147,45 +147,62 @@ def get_dashboard_summary_cards(from_date=None, to_date=None):
     })
 
     # ==========================================================
-    # Pharmacy Sales
+    # Pharmacy Sales (Drug Item Group Only)
     # ==========================================================
 
     if from_date and to_date:
-        current_year_sales = frappe.db.sql(f"""
-            SELECT IFNULL(SUM(grand_total),0)
-            FROM `tabSales Invoice`
+        current_year_sales = frappe.db.sql("""
+            SELECT IFNULL(SUM(sii.amount), 0)
+            FROM `tabSales Invoice Item` sii
+            INNER JOIN `tabSales Invoice` si
+                ON si.name = sii.parent
             WHERE
-                status='Paid'
-                AND DATE(posting_date) BETWEEN %s AND %s
+                si.docstatus = 1
+                AND si.status = 'Paid'
+                AND sii.item_group = 'Drug'
+                AND DATE(si.posting_date) BETWEEN %s AND %s
         """, (from_date, to_date))[0][0]
 
         current_month_sales = current_year_sales
         previous_month_sales = 0
+
     else:
         current_year_sales = frappe.db.sql("""
-            SELECT IFNULL(SUM(grand_total),0)
-            FROM `tabSales Invoice`
+            SELECT IFNULL(SUM(sii.amount), 0)
+            FROM `tabSales Invoice Item` sii
+            INNER JOIN `tabSales Invoice` si
+                ON si.name = sii.parent
             WHERE
-                status='Paid'
-                AND YEAR(posting_date)=%s
+                si.docstatus = 1
+                AND si.status = 'Paid'
+                AND sii.item_group = 'Drug'
+                AND YEAR(si.posting_date) = %s
         """, (current_year,))[0][0]
 
         current_month_sales = frappe.db.sql("""
-            SELECT IFNULL(SUM(grand_total),0)
-            FROM `tabSales Invoice`
+            SELECT IFNULL(SUM(sii.amount), 0)
+            FROM `tabSales Invoice Item` sii
+            INNER JOIN `tabSales Invoice` si
+                ON si.name = sii.parent
             WHERE
-                status='Paid'
-                AND MONTH(posting_date)=%s
-                AND YEAR(posting_date)=%s
+                si.docstatus = 1
+                AND si.status = 'Paid'
+                AND sii.item_group = 'Drug'
+                AND MONTH(si.posting_date) = %s
+                AND YEAR(si.posting_date) = %s
         """, (current_month, current_year))[0][0]
 
         previous_month_sales = frappe.db.sql("""
-            SELECT IFNULL(SUM(grand_total),0)
-            FROM `tabSales Invoice`
+            SELECT IFNULL(SUM(sii.amount), 0)
+            FROM `tabSales Invoice Item` sii
+            INNER JOIN `tabSales Invoice` si
+                ON si.name = sii.parent
             WHERE
-                status='Paid'
-                AND MONTH(posting_date)=%s
-                AND YEAR(posting_date)=%s
+                si.docstatus = 1
+                AND si.status = 'Paid'
+                AND sii.item_group = 'Drug'
+                AND MONTH(si.posting_date) = %s
+                AND YEAR(si.posting_date) = %s
         """, (previous_month, previous_year))[0][0]
 
     growth, positive = calculate_growth(
